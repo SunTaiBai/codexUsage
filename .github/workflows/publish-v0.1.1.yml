@@ -1,0 +1,33 @@
+name: Publish verified APK v0.1.1
+on:
+  push:
+    branches: [release/upload-v0.1.1]
+    paths: [.github/workflows/publish-v0.1.1.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    if: github.repository == 'SunTaiBai/codexUsage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the APK in the draft and attach it to the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: SunTaiBai/codexUsage
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=PocketQuota-0.1.1-arm64.apk
+          hash=5ec79fd707936d65c36526c2f08278b294b986021049d39a19ff2572c4a1e031
+          api="repos/$GH_REPO"
+          test "$(gh api "$api/git/ref/tags/v0.1.1" --jq .object.sha)" = 351321599764988985a6622307948e258bc45cbc
+          gh api "$api/releases/tags/v0.1.1" | jq -e '.id == 494091030 and .draft == false and (.assets | length == 0)' >/dev/null
+          gh api "$api/releases/494091551" | jq -e '.draft and any(.assets[]; .id == 926130844 and .size == 43471061)' >/dev/null
+          gh api "$api/releases/assets/926130844" -H 'Accept: application/octet-stream' > "$file"
+          printf '%s  %s\r\n' "$hash" "$file" > "$file.sha256"
+          echo "$hash  $file" | sha256sum -c -
+          gh release upload v0.1.1 "$file" "$file.sha256"
+          gh release view v0.1.1 --json assets --jq '.assets[] | [.name,.size,.digest]'
