@@ -1,0 +1,80 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+def runtimePin = new groovy.json.JsonSlurper().parse(rootProject.file('prebuilt/runtime.json'))
+def runtimeDir = rootProject.file("prebuilt/${runtimePin.directory}")
+def releaseVersion = new Properties()
+rootProject.file('release.properties').withInputStream { releaseVersion.load(it) }
+
+android {
+    namespace 'cn.usage.pocket'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'cn.usage.pocket'
+        minSdk 29
+        targetSdk 36
+        testInstrumentationRunner 'cn.usage.pocket.PocketChecks'
+        versionCode releaseVersion.versionCode.toInteger()
+        versionName releaseVersion.versionName
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        debug {
+            // Exercise fixtures and launcher interactions alongside the signed build.
+            applicationIdSuffix '.dev'
+            versionNameSuffix '-dev'
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+    sourceSets {
+        main.java.srcDir '../third_party/rustls-platform-verifier-android/src/main/java'
+        release.jniLibs.setSrcDirs([runtimeDir])
+        if (project.hasProperty('checkArmEngine')) {
+            debug.jniLibs.setSrcDirs([runtimeDir])
+        }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            // Already stripped and verified against the installed release.
+            keepDebugSymbols += ['**/libusage_ring_codex.so']
+        }
+    }
+}
+tasks.register("ensureArmRuntime") {
+    doLast {
+        def so = new File(runtimeDir, runtimePin.library)
+        if (!so.isFile()) throw new GradleException("缺少已保存的 Rust 库，请从备份恢复 ${so}")
+        def sha = java.security.MessageDigest.getInstance('SHA-256')
+        so.withInputStream { input -> input.eachByte(65536) { bytes, n -> sha.update(bytes, 0, n) } }
+        if (sha.digest().encodeHex().toString() != runtimePin.sha256) {
+            throw new GradleException('Rust 库与锁定的 SHA-256 不匹配，已停止打包。')
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn 'ensureArmRuntime' }
+kotlin { jvmToolchain(17) }
+
+def prepareNotices = tasks.register("prepareNotices", Sync) {
+    from(rootProject.file('third_party')) {
+        include '**/LICENSE*', '**/NOTICE*', 'UsageRing-*', 'openai-codex/PATCHES.md'
+    }
+    into(layout.buildDirectory.dir('generated/noticeAssets/notices'))
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/noticeAssets'))
+tasks.matching {
+    it.name == 'preBuild' || it.name.toLowerCase().contains('lint') ||
+        (it.name.startsWith('merge') && it.name.endsWith('Assets'))
+}.configureEach { dependsOn prepareNotices }
+
+dependencies {
+    implementation 'androidx.work:work-runtime:2.10.2'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

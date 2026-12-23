@@ -1,0 +1,12 @@
+#!/usr/bin/python
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8-sig") as message:
+    title = message.readline().rstrip("\r\n")
+pattern = (
+    r"(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|release)"
+    r"(\([a-z0-9][a-z0-9._/-]*\))?!?: \S"
+)
+if not title.startswith(("Merge ", 'Revert "')) and not re.match(pattern, title):
+    sys.exit("Invalid title. See CONTRIBUTING.md. Example: fix(widget): refresh on resize")

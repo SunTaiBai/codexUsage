@@ -1,0 +1,20 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <string name="wide_desc">可编辑的单环或双环额度与重置时间</string>
+    <string name="large_desc">每周额度、今日 Token 和连续使用，也可改为热力图等样式</string>
+    <string name="strip_desc">可编辑的横向进度条与重置时间</string>
+    <string name="mini_desc">紧凑显示当前周期和剩余额度</string>
+    <string name="widget_example">组件预览，使用示例数据</string>
+    <string name="widget_wait">额度小窗</string>
+    <string name="widget_refresh">刷新数据</string>
+    <string name="widget_content">账户额度</string>
+</resources>

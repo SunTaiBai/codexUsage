@@ -1,0 +1,7 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+    <ImageView android:id="@+id/widget_image" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="@string/widget_content"/>
+    <TextView android:id="@+id/widget_wait" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="@string/widget_wait" android:background="@drawable/widget_background" android:textColor="@color/accent" android:textSize="18sp"/>
+    <ImageButton android:id="@+id/widget_refresh" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:background="@android:color/transparent" android:contentDescription="@string/widget_refresh"/>
+</FrameLayout>

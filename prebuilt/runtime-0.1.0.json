@@ -1,0 +1,10 @@
+{
+  "directory": "codex-0.148.0",
+  "library": "arm64-v8a/libusage_ring_codex.so",
+  "sha256": "f2d96bd244ce40ec4bd649b41c2c10730004c8bddfa4b8573716d2839433d3ff",
+  "codexCommit": "3ba0f711642a888aec92a611a3f3b2211157ff89",
+  "applicationId": "cn.usage.pocket",
+  "signerSha256": "b9e02968d8c53bab913456ab63a23bb28eedc9679c9c35a53f7f8fadd0a22f76",
+  "originalApk": "PocketQuota-0.1.0-arm64.apk",
+  "originalApkSha256": "2fb04fc795484049eeddfc50d4af04a967bb814b8db483a69f3978684e2232b7"
+}

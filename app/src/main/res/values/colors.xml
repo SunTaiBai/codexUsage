@@ -1,0 +1,12 @@
+<resources>
+    <color name="page">#F1F3F9</color>
+    <color name="panel">#FFFFFF</color>
+    <color name="ink">#0B1013</color>
+    <color name="muted">#616B78</color>
+    <color name="divider">#DCE1EB</color>
+    <color name="accent">#008667</color>
+    <color name="tint">#DCF7EF</color>
+    <color name="warning">#B54723</color>
+    <color name="hero">#103833</color>
+    <color name="track">#375C54</color>
+</resources>
